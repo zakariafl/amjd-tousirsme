@@ -1,0 +1,13 @@
+.auth-google-container { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:44px; margin:9px 0 0; }
+.auth-google-button { display:flex; justify-content:center; width:100%; }
+.auth-google-disabled { opacity:.5; pointer-events:none; }
+.auth-divider { display:flex; align-items:center; gap:12px; margin:12px 0; color:#728893; font-size:12px; }
+.auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:#d9e8e9; }
+.auth-forgot { align-self:flex-end; background:none; border:0; color:#087f85; cursor:pointer; font-size:12px; font-weight:700; padding:2px; }
+.auth-back-link { background:none; border:0; color:#087f85; cursor:pointer; font-weight:700; padding:9px; margin-top:12px; }
+.google-link-panel { padding:18px; border-radius:12px; margin:20px 0; background:#f4faf9; }
+.google-link-panel h3 { margin:0 0 8px; font-size:15px; }
+.google-link-panel p { margin:0 0 12px; }
+.reset-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(135deg,#102b39,#087d84); }
+.reset-card { margin:auto; }
+.reset-link { display:block; text-align:center; text-decoration:none; }

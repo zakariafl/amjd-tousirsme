@@ -5,6 +5,7 @@ import { recupererVoyages } from './services/api';
 import { recupererUtilisateur } from './services/authApi';
 import Header from './components/Header';
 import AuthModal from './components/AuthModal';
+import ResetPasswordPage from './components/ResetPasswordPage';
 import AccountPanel from './components/AccountPanel';
 import ReservationModal from './components/ReservationModal';
 import Hero from './components/Hero';
@@ -20,8 +21,9 @@ import './App.css';
 import './styles/auth.css';
 import './styles/reservations.css';
 import './styles/admin.css';
+import './styles/step8.css';
 
-function App() {
+function TravelApp() {
   const [utilisateur, setUtilisateur] = useState(null);
   const [sessionEnChargement, setSessionEnChargement] = useState(true);
   const [authOuverte, setAuthOuverte] = useState(false);
@@ -147,9 +149,14 @@ function App() {
       <ModalVoyage voyage={voyageSelectionne} onClose={() => setVoyageSelectionne(null)} onReserve={commencerReservation} />
       {voyageAReserver && utilisateur && <ReservationModal voyage={voyageAReserver} onClose={() => setVoyageAReserver(null)} onViewReservations={voirMesReservations} />}
       {authOuverte && <AuthModal onClose={() => { setAuthOuverte(false); setVoyageApresConnexion(null); }} onAuthenticated={apresConnexion} />}
-      {compteOuvert && utilisateur && <AccountPanel utilisateur={utilisateur} onClose={() => setCompteOuvert(false)} onLogout={apresDeconnexion} />}
+      {compteOuvert && utilisateur && <AccountPanel utilisateur={utilisateur} onUserUpdated={setUtilisateur} onClose={() => setCompteOuvert(false)} onLogout={apresDeconnexion} />}
     </>
   );
+}
+
+function App() {
+  const token = new URLSearchParams(window.location.search).get('reset_token');
+  return token ? <ResetPasswordPage token={token} /> : <TravelApp />;
 }
 
 export default App;

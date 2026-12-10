@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/src/VoyageRepository.php';
 require_once dirname(__DIR__) . '/src/Auth.php';
+require_once dirname(__DIR__) . '/src/ExternalAuth.php';
 require_once dirname(__DIR__) . '/src/ReservationRepository.php';
 require_once dirname(__DIR__) . '/src/AdminRepository.php';
 
@@ -31,6 +32,9 @@ try {
         '/api/auth/register' => 'POST',
         '/api/auth/login' => 'POST',
         '/api/auth/logout' => 'POST',
+        '/api/auth/google' => 'POST',
+        '/api/auth/forgot-password' => 'POST',
+        '/api/auth/reset-password' => 'POST',
         '/api/admin/stats' => 'GET',
     ];
 
@@ -67,6 +71,15 @@ try {
         if ($path === '/api/auth/login') {
             $account = loginUser(database(), $data);
             reply(200, ['success' => true, 'data' => $account]);
+        }
+        if ($path === '/api/auth/google') {
+            reply(200, ['success' => true, 'data' => googleAuthentication(database(), $data)]);
+        }
+        if ($path === '/api/auth/forgot-password') {
+            reply(200, ['success' => true, 'data' => requestPasswordReset(database(), $data)]);
+        }
+        if ($path === '/api/auth/reset-password') {
+            reply(200, ['success' => true, 'data' => resetPassword(database(), $data)]);
         }
         if ($path === '/api/auth/logout') {
             logoutUser();

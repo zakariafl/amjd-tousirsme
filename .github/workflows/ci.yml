@@ -39,6 +39,8 @@ jobs:
         run: docker compose --env-file .env.example exec -T api sh -lc 'find . -name "*.php" -print0 | xargs -0 -n1 php -l'
       - name: PHP unit tests
         run: docker compose --env-file .env.example exec -T api php tests/unit.php
+      - name: Step 8 authentication tests
+        run: docker compose --env-file .env.example exec -T api php tests/step8_unit.php
       - name: API integration tests
         run: python3 scripts/smoke_test.py http://127.0.0.1:8000
       - name: Show PHP / MySQL logs if failed

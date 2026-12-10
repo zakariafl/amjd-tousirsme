@@ -61,3 +61,16 @@ export async function deconnexion() {
 export async function recupererStatsAdmin() {
   return getJson('/api/admin/stats');
 }
+
+/** Google Identity Services remet un ID token, vérifié côté PHP. */
+export async function connexionGoogle(credential, link = false) {
+  return postJson('/api/auth/google', { credential, link });
+}
+
+export async function demanderReinitialisation(email) {
+  return postJson('/api/auth/forgot-password', { email });
+}
+
+export async function reinitialiserMotDePasse(token, password) {
+  return postJson('/api/auth/reset-password', { token, password });
+}

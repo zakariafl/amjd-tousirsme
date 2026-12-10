@@ -1,0 +1,14 @@
+{
+  "name": "amjd/tourisme-api",
+  "description": "AMJD Tourisme PHP API",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "google/apiclient": "^2.19",
+    "phpmailer/phpmailer": "^6.10"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {}
+  }
+}

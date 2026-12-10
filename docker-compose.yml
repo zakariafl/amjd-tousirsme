@@ -18,12 +18,19 @@ services:
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/04_auth.sql:/docker-entrypoint-initdb.d/03-auth.sql:ro
       - ./database/05_reservations.sql:/docker-entrypoint-initdb.d/04-reservations.sql:ro
+      - ./database/08_google_reset.sql:/docker-entrypoint-initdb.d/05-google-reset.sql:ro
     healthcheck:
       test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 -u root --silent']
       interval: 5s
       timeout: 5s
       retries: 24
       start_period: 25s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
 
   api:
     build:
@@ -36,6 +43,13 @@ services:
       DB_NAME: ${AMJD_DB_NAME:?Set AMJD_DB_NAME in .env}
       DB_USER: ${AMJD_DB_USER:?Set AMJD_DB_USER in .env}
       DB_PASSWORD: ${AMJD_DB_PASSWORD:?Set AMJD_DB_PASSWORD in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_TLS: none
+      MAIL_FROM: ${MAIL_FROM:-no-reply@amjd.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-AMJD Tourisme}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -51,6 +65,7 @@ services:
     restart: unless-stopped
     environment:
       VITE_API_PROXY_TARGET: http://api:8000
+      VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "127.0.0.1:5173:5173"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, CalendarDays, CheckCircle2, LogOut, ShieldCheck, UserRound, X } from 'lucide-react';
-import { deconnexion } from '../services/authApi';
+import { deconnexion, connexionGoogle } from '../services/authApi';
+import GoogleSignInButton from './GoogleSignInButton';
 import AdminDashboard from './AdminDashboard';
 import { annulerReservation, confirmerReservation, recupererMesReservations, recupererReservationsAdmin } from '../services/reservationApi';
 
@@ -35,7 +36,7 @@ function BookingRow({ reservation, onCancel, busy, admin = false, onConfirm }) {
   );
 }
 
-function AccountPanel({ utilisateur, onClose, onLogout }) {
+function AccountPanel({ utilisateur, onClose, onLogout, onUserUpdated }) {
   const [dashboardVersion, setDashboardVersion] = useState(0);
   const [mesReservations, setMesReservations] = useState([]);
   const [adminReservations, setAdminReservations] = useState([]);
@@ -65,6 +66,17 @@ function AccountPanel({ utilisateur, onClose, onLogout }) {
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [utilisateur.role]);
+
+  async function associerGoogle(credential) {
+    if (busy) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const account = await connexionGoogle(credential, true);
+      onUserUpdated(account);
+      setMessage('Compte Google associé avec succès.');
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
 
   async function logout() {
     setBusy(true); setError(''); setMessage('');
@@ -110,6 +122,13 @@ function AccountPanel({ utilisateur, onClose, onLogout }) {
           <p>{utilisateur.email}</p>
         </div></div>
         <div className="account-role"><ShieldCheck size={17} /> Rôle : {utilisateur.role === 'admin' ? 'Administrateur' : 'Client'}</div>
+        {!utilisateur.google_linked ? (
+          <section className="google-link-panel" aria-label="Associer un compte Google">
+            <h3>Associer votre compte Google</h3>
+            <p>Pour vous connecter ensuite avec Google, utilisez le même email que votre compte actuel.</p>
+            <GoogleSignInButton onCredential={associerGoogle} disabled={busy} />
+          </section>
+        ) : <p className="account-role"><CheckCircle2 size={17} /> Compte Google associé</p>}
         {utilisateur.role === 'admin' && <AdminDashboard refreshVersion={dashboardVersion} />}
         <div className="booking-section">
           <h3><CalendarDays size={19} /> Mes réservations</h3>

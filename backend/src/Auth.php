@@ -77,14 +77,20 @@ function currentUser(PDO $pdo): ?array
     if (!is_int($userId) || $userId < 1) {
         return null;
     }
-    $query = $pdo->prepare('SELECT id, name, email, role, created_at FROM users WHERE id = :id LIMIT 1');
+    $query = $pdo->prepare('SELECT id, name, email, role, created_at, session_version, google_sub FROM users WHERE id = :id LIMIT 1');
     $query->execute([':id' => $userId]);
     $row = $query->fetch();
     if ($row === false) {
         unset($_SESSION['user_id']);
         return null;
     }
+    if ((int) $row['session_version'] !== (int) ($_SESSION['session_version'] ?? -1)) {
+        unset($_SESSION['user_id'], $_SESSION['session_version']);
+        return null;
+    }
     $row['id'] = (int) $row['id'];
+    $row['google_linked'] = $row['google_sub'] !== null;
+    unset($row['session_version'], $row['google_sub']);
     return $row;
 }
 
@@ -125,6 +131,19 @@ function validateEmailAndPassword(array $data): array
     return [$email, $password];
 }
 
+/** Réinitialise l'identifiant de session après chaque authentification réussie. */
+function completeAuth(PDO $pdo, int $userId): void
+{
+    $stmt = $pdo->prepare('SELECT session_version FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$userId]);
+    $version = $stmt->fetchColumn();
+    if ($version === false) throw new RuntimeException('Compte introuvable.');
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['session_version'] = (int) $version;
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 /** @return array<string, mixed> */
 function registerUser(PDO $pdo, array $data): array
 {
@@ -153,9 +172,7 @@ function registerUser(PDO $pdo, array $data): array
         }
         throw $error;
     }
-    session_regenerate_id(true);
-    $_SESSION['user_id'] = (int) $pdo->lastInsertId();
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    completeAuth($pdo, (int) $pdo->lastInsertId());
     return requireUser($pdo);
 }
 
@@ -187,9 +204,7 @@ function loginUser(PDO $pdo, array $data): array
         $update->execute([':hash' => password_hash($password, PASSWORD_DEFAULT), ':id' => $account['id']]);
     }
 
-    session_regenerate_id(true);
-    $_SESSION['user_id'] = (int) $account['id'];
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    completeAuth($pdo, (int) $account['id']);
     unset($_SESSION['login_window'], $_SESSION['login_failures']);
     return requireUser($pdo);
 }
